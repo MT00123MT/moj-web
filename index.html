@@ -96,6 +96,13 @@
                 cross.textContent = 'X';
                 cell.appendChild(cross);
 
+                // Načítání barvy z localStorage
+                const savedColor = localStorage.getItem(`cell-${x}-${y}`);
+                if (savedColor) {
+                    cell.style.backgroundColor = savedColor;  // Pokud je barva uložena, použijeme ji
+                    cross.style.display = 'none';  // Skryjeme křížek, pokud buňka má barvu
+                }
+
                 // Událost pro zobrazení souřadnic při najetí myší
                 cell.addEventListener('mouseover', (e) => {
                     const posX = e.clientX + 10; // Posunutí souřadnic o 10px od kurzoru
@@ -112,7 +119,7 @@
                 });
 
                 // Událost pro zobrazení palety barev při kliknutí na buňku
-                cell.addEventListener('click', (e) => {
+                cell.addEventListener('click', () => {
                     selectedCell = cell;
                     const rect = cell.getBoundingClientRect();
                     colorPicker.style.left = `${rect.left}px`;
@@ -141,6 +148,11 @@
                     selectedCell.style.backgroundColor = color;
                     // Po nastavení barvy skryjeme křížek
                     selectedCell.querySelector('.cross').style.display = 'none';
+                    
+                    // Uložíme novou barvu do localStorage
+                    const x = selectedCell.getAttribute('data-x');
+                    const y = selectedCell.getAttribute('data-y');
+                    localStorage.setItem(`cell-${x}-${y}`, color);
                 }
                 colorPicker.style.display = 'none';  // Skrytí palety po výběru barvy
             });
