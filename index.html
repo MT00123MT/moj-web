@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mřížka 10x10</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(10, 50px);
+            grid-template-rows: repeat(10, 50px);
+            gap: 2px;
+            margin-top: 20px;
+        }
+        .cell {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .cross {
+            position: absolute;
+            color: red;
+            font-size: 20px;
+            display: block; /* Křížek je výchozí zobrazený */
+        }
+        #coordinates {
+            position: absolute;
+            padding: 5px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            border-radius: 5px;
+            font-size: 16px;
+            display: none;
+            z-index: 9999;  /* Přidání vysokého z-index pro popředí */
+        }
+        #colorPicker {
+            position: absolute;
+            display: none;
+            background-color: white;
+            border: 1px solid #ccc;
+            padding: 10px;
+            z-index: 1000;
+        }
+        #colorPicker div {
+            width: 20px;
+            height: 20px;
+            margin: 5px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Mřížka 10x10</h1>
+
+    <div id="coordinates">Souřadnice: </div>  <!-- Okno pro souřadnice -->
+    
+    <div class="grid" id="grid">
+        <!-- Buňky budou generovány pomocí JavaScriptu -->
+    </div>
+
+    <!-- Paleta barev -->
+    <div id="colorPicker">
+        <div style="background-color: red;" data-color="red"></div>
+        <div style="background-color: blue;" data-color="blue"></div>
+        <div style="background-color: green;" data-color="green"></div>
+        <div style="background-color: yellow;" data-color="yellow"></div>
+        <div style="background-color: black;" data-color="black"></div>
+    </div>
+
+    <script>
+        const grid = document.getElementById('grid');
+        const coordinatesDiv = document.getElementById('coordinates');
+        const colorPicker = document.getElementById('colorPicker');
+        let selectedCell = null;
+
+        // Generování mřížky 10x10
+        for (let y = 0; y < 10; y++) {
+            for (let x = 0; x < 10; x++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.setAttribute('data-x', x);
+                cell.setAttribute('data-y', y);
+
+                // Přidání kříže, pokud buňka nemá barvu
+                const cross = document.createElement('span');
+                cross.classList.add('cross');
+                cross.textContent = 'X';
+                cell.appendChild(cross);
+
+                // Událost pro zobrazení souřadnic při najetí myší
+                cell.addEventListener('mouseover', (e) => {
+                    const posX = e.clientX + 10; // Posunutí souřadnic o 10px od kurzoru
+                    const posY = e.clientY + 10;
+                    coordinatesDiv.style.left = `${posX}px`;
+                    coordinatesDiv.style.top = `${posY}px`;
+                    coordinatesDiv.style.display = 'block';
+                    coordinatesDiv.textContent = `Souřadnice: ${x + 1} : ${y + 1}`;
+                });
+
+                // Událost pro skrytí souřadnic po opuštění buňky
+                cell.addEventListener('mouseleave', () => {
+                    coordinatesDiv.style.display = 'none';
+                });
+
+                // Událost pro zobrazení palety barev při kliknutí na buňku
+                cell.addEventListener('click', (e) => {
+                    selectedCell = cell;
+                    const rect = cell.getBoundingClientRect();
+                    colorPicker.style.left = `${rect.left}px`;
+                    colorPicker.style.top = `${rect.bottom + window.scrollY + 5}px`; // Upozornění na pozici
+                    colorPicker.style.display = 'block';
+
+                    // Zkontrolujeme, zda buňka má barvu
+                    if (!selectedCell.style.backgroundColor) {
+                        // Pokud buňka nemá barvu, křížek je viditelný
+                        selectedCell.querySelector('.cross').style.display = 'block';
+                    } else {
+                        // Pokud buňka má barvu, křížek je skrytý
+                        selectedCell.querySelector('.cross').style.display = 'none';
+                    }
+                });
+
+                grid.appendChild(cell);
+            }
+        }
+
+        // Událost pro výběr barvy z palety
+        document.querySelectorAll('#colorPicker div').forEach((colorDiv) => {
+            colorDiv.addEventListener('click', () => {
+                const color = colorDiv.getAttribute('data-color');
+                if (selectedCell) {
+                    selectedCell.style.backgroundColor = color;
+                    // Po nastavení barvy skryjeme křížek
+                    selectedCell.querySelector('.cross').style.display = 'none';
+                }
+                colorPicker.style.display = 'none';  // Skrytí palety po výběru barvy
+            });
+        });
+
+        // Zavření palety při kliknutí mimo paletu
+        document.addEventListener('click', (e) => {
+            if (!colorPicker.contains(e.target) && !e.target.closest('.cell')) {
+                colorPicker.style.display = 'none';  // Skrytí palety
+            }
+        });
+    </script>
+
+</body>
+</html>
